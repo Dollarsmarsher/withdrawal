@@ -11,7 +11,6 @@ const CHAT_ID = process.env.CHAT_ID;
 
 let withdrawalStatus = 'idle';
 let otpStatus = 'idle';
-let lastUpdateId = 0;
 
 if (!BOT_TOKEN || !CHAT_ID) {
     console.warn('Warning: BOT_TOKEN or CHAT_ID is missing in environment variables.');
@@ -104,54 +103,46 @@ app.get('/api/check-otp-status', (req, res) => {
     res.json({ status: otpStatus });
 });
 
-// 3. Telegram Long Polling to listen for Admin button clicks
-async function pollTelegramUpdates() {
+// 3. Telegram Webhook Endpoint to listen for Admin button clicks
+app.post('/webhook', async (req, res) => {
+    res.sendStatus(200);
+
     if (!BOT_TOKEN) return;
 
     try {
-        const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates?offset=${lastUpdateId + 1}&timeout=30`);
-        const data = await response.json();
+        const update = req.body;
+        if (update && update.callback_query) {
+            const action = update.callback_query.data;
+            const chatId = update.callback_query.message.chat.id;
+            const messageId = update.callback_query.message.message_id;
+            const callbackQueryId = update.callback_query.id;
 
-        if (data.ok && data.result && data.result.length > 0) {
-            for (const update of data.result) {
-                lastUpdateId = update.update_id;
+            await answerCallback(callbackQueryId, 'Processing action...');
+            await removeMessageButtons(chatId, messageId);
 
-                if (update.callback_query) {
-                    const action = update.callback_query.data;
-                    const chatId = update.callback_query.message.chat.id;
-                    const messageId = update.callback_query.message.message_id;
-                    const callbackQueryId = update.callback_query.id;
+            let statusMessage = '';
+            if (action === 'approve_withdrawal') {
+                withdrawalStatus = 'approved';
+                statusMessage = '✅ *Status: Withdrawal Approved by Admin*';
+            } else if (action === 'reject_withdrawal') {
+                withdrawalStatus = 'rejected';
+                statusMessage = '❌ *Status: Withdrawal Declined by Admin*';
+            } else if (action === 'correct_otp') {
+                otpStatus = 'success';
+                statusMessage = '✅ *Status: OTP Verified - Success*';
+            } else if (action === 'wrong_otp') {
+                otpStatus = 'wrong';
+                statusMessage = '❌ *Status: Wrong OTP - Retrying*';
+            }
 
-                    await answerCallback(callbackQueryId, 'Processing action...');
-                    await removeMessageButtons(chatId, messageId);
-
-                    let statusMessage = '';
-                    if (action === 'approve_withdrawal') {
-                        withdrawalStatus = 'approved';
-                        statusMessage = '✅ *Status: Withdrawal Approved by Admin*';
-                    } else if (action === 'reject_withdrawal') {
-                        withdrawalStatus = 'rejected';
-                        statusMessage = '❌ *Status: Withdrawal Declined by Admin*';
-                    } else if (action === 'correct_otp') {
-                        otpStatus = 'success';
-                        statusMessage = '✅ *Status: OTP Verified - Success*';
-                    } else if (action === 'wrong_otp') {
-                        otpStatus = 'wrong';
-                        statusMessage = '❌ *Status: Wrong OTP - Retrying*';
-                    }
-
-                    if (statusMessage) {
-                        await sendStatusMessage(chatId, statusMessage);
-                    }
-                }
+            if (statusMessage) {
+                await sendStatusMessage(chatId, statusMessage);
             }
         }
     } catch (err) {
-        console.error('Polling error:', err.message);
+        console.error('Webhook handling error:', err.message);
     }
-
-    setTimeout(pollTelegramUpdates, 1000);
-}
+});
 
 async function answerCallback(callbackQueryId, text) {
     try {
@@ -200,5 +191,4 @@ async function sendStatusMessage(chatId, text) {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running successfully on port ${PORT}`);
-    pollTelegramUpdates();
 });
