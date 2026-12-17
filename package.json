@@ -1,19 +1,17 @@
 {
-  "name": "withdrawal",
+  "name": "ecocash-withdrawal-portal",
   "version": "1.0.0",
-  "description": "",
+  "description": "EcoCash withdrawal flow with Express and Telegram bot integration",
   "main": "server.js",
   "scripts": {
-    
     "start": "node server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "dotenv": "^18.0.9",
-    "express": "^5.3.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
     "node-fetch": "^3.3.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
