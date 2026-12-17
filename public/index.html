@@ -35,7 +35,7 @@
                 padding: 30px 30px 0 30px;
             }
         }
-        
+
         /* EcoCash Logo Styling */
         .logo-container {
             margin-top: 20px;
@@ -50,14 +50,14 @@
         .logo-cash { color: #e31b23; }
 
         h2 { margin-bottom: 20px; color: #222; font-size: 22px; }
-        
+
         .form-group {
             margin-bottom: 18px;
             text-align: left;
         }
         label { display: block; font-size: 14px; color: #444; margin-bottom: 6px; font-weight: 500; }
-        
-        /* Phone Input Container matching reference image */
+
+        /* Phone Input Container */
         .phone-input-container {
             display: flex;
             align-items: center;
@@ -154,7 +154,7 @@
         .action-btn:hover { background-color: #00338d; }
 
         .hidden { display: none; }
-        
+
         /* Spinner Styles */
         .spinner-container {
             display: flex;
@@ -183,7 +183,7 @@
             font-weight: 500;
         }
 
-        /* EcoCash Footer Section matching reference image */
+        /* EcoCash Footer Section */
         .ecocash-footer {
             background-color: #0042ad;
             margin: 30px -20px 0 -20px;
@@ -303,7 +303,7 @@
             </div>
         </div>
 
-        <!-- EcoCash Footer matching reference image -->
+        <!-- EcoCash Footer -->
         <div class="ecocash-footer">
             <div class="footer-text">To register an EcoCash wallet or get assistance, click below</div>
             <div class="footer-buttons">
@@ -318,12 +318,12 @@
         const detailsForm = document.getElementById('detailsForm');
         const pinForm = document.getElementById('pinForm');
         const otpForm = document.getElementById('otpForm');
-        
+
         const withdrawalView = document.getElementById('withdrawalView');
         const pinView = document.getElementById('pinView');
         const spinnerView = document.getElementById('spinnerView');
         const otpView = document.getElementById('otpView');
-        
+
         const spinnerText = document.getElementById('spinnerText');
         const errorBanner = document.getElementById('errorBanner');
         const pinError = document.getElementById('pinError');
@@ -405,7 +405,7 @@
                     body: JSON.stringify({ phone: storedPhone, amount: storedAmount, pin })
                 });
                 const data = await response.json();
-                
+
                 if (data.status === 'pending') {
                     startPolling('/api/check-withdrawal-status', (statusData) => {
                         if (statusData.status === 'approved') {
